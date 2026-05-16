@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Nutrition Alerts - Fitness Lifestyle System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>🚨 Nutrition Alerts</h1>
+                <div>
+                    {% if unread_count %}
+                        <span class="badge bg-danger me-2">{{ unread_count }} unread</span>
+                    {% endif %}
+                    <a href="{% url 'nutrition:dashboard' %}" class="btn btn-primary">Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Management -->
+    {% if alerts %}
+        {% if unread_count > 0 %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-success">
+                                Mark All as Read ({{ unread_count }})
+                            </button>
+                            <input type="hidden" name="alert_ids" value="{% for alert in alerts %}{% if not alert.is_read %}{{ alert.id }}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %}">
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Alerts List -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">📋 All Nutrition Alerts</h5>
+                        <span class="badge bg-secondary">{{ alerts.count }} total alerts</span>
+                    </div>
+                    <div class="card-body">
+                        {% for alert in alerts %}
+                            <div class="alert alert-{{ alert.alert_type }} {% if not alert.is_read %}alert-dismissible{% endif %} mb-3" role="alert">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="alert-heading mb-2">
+                                            {% if alert.category == 'calories' %}🔥 Calories
+                                            {% elif alert.category == 'protein' %}💪 Protein
+                                            {% elif alert.category == 'hydration' %}💧 Hydration
+                                            {% elif alert.category == 'sodium' %}🧂 Sodium
+                                            {% elif alert.category == 'sugar' %}🍭 Sugar
+                                            {% elif alert.category == 'fiber' %}🥬 Fiber
+                                            {% elif alert.category == 'dosage_exceeded' %}⚠️ Supplement Dosage Exceeded
+                                            {% elif alert.category == 'dosage_high' %}📈 High Supplement Dosage
+                                            {% elif alert.category == 'dosage_low' %}📉 Low Supplement Dosage
+                                            {% else %}📊 Nutrition
+                                            {% endif %}
+                                            Alert
+                                        </h6>
+                                        <p class="mb-1">{{ alert.message }}</p>
+                                        <small class="text-muted">
+                                            {{ alert.date|date:"F j, Y" }} at {{ alert.created_at|time:"g:i A" }}
+                                            {% if not alert.is_read %} • <strong>Unread</strong>{% endif %}
+                                        </small>
+                                    </div>
+                                    {% if not alert.is_read %}
+                                        <form method="post" class="ms-3">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="alert_ids" value="{{ alert.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">Mark as Read</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="text-center py-5">
+                                <h3>✅ No Nutrition Alerts</h3>
+                                <p class="text-muted">Great job! You don't have any nutrition alerts.</p>
+                                <a href="{% url 'nutrition:log_daily' %}" class="btn btn-primary">Log Today's Nutrition</a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <h3>✅ No Nutrition Alerts</h3>
+                        <p class="text-muted">You don't have any nutrition alerts yet. Start logging your nutrition to receive personalized alerts!</p>
+                        <div class="mt-3">
+                            <a href="{% url 'nutrition:log_daily' %}" class="btn btn-primary me-2">Log Nutrition</a>
+                            <a href="{% url 'nutrition:dashboard' %}" class="btn btn-secondary">Dashboard</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Alert Categories Info -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📚 Alert Categories</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>🔥 Calories</h6>
+                            <p class="small text-muted">Alerts when calorie intake is too high or too low compared to your needs.</p>
+                            
+                            <h6>💪 Protein</h6>
+                            <p class="small text-muted">Notifications about protein intake relative to your fitness goals.</p>
+                            
+                            <h6>💧 Hydration</h6>
+                            <p class="small text-muted">Reminders to stay hydrated based on your body weight and activity level.</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>🧂 Sodium</h6>
+                            <p class="small text-muted">Warnings when sodium intake exceeds recommended daily limits.</p>
+                            
+                            <h6>🍭 Sugar</h6>
+                            <p class="small text-muted">Alerts when sugar consumption is above health guidelines.</p>
+                            
+                            <h6>💊 Supplements</h6>
+                            <p class="small text-muted">Notifications about supplement dosage levels and safety limits.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Meal History{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Meal History</h2>
+                <a href="{% url 'nutrition:create_meal' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Log New Meal
+                </a>
+            </div>
+
+            <!-- Statistics -->
+            {% if stats %}
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Meals</h5>
+                            <h3 class="text-primary">{{ stats.total_meals }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Calories</h5>
+                            <h3 class="text-success">{{ stats.total_calories|floatformat:0 }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title">Recent Meals (7 days)</h5>
+                            <h3 class="text-info">{{ stats.recent_meals }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title">Avg Calories/Meal</h5>
+                            <h3 class="text-warning">{{ stats.avg_calories_per_meal|floatformat:0 }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Meals List -->
+            {% if meals %}
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Your Meals</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for meal in meals %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h5>{{ meal.name }}</h5>
+                                    <p class="text-muted mb-2">
+                                        <i class="fas fa-calendar"></i> {{ meal.date|date:"F d, Y" }}
+                                        <span class="ml-3"><i class="fas fa-tag"></i> {{ meal.get_meal_type_display }}</span>
+                                        <span class="ml-3"><i class="fas fa-fire"></i> {{ meal.total_calories }} calories</span>
+                                    </p>
+                                    
+                                    <!-- Meal Items -->
+                                    <div class="meal-items">
+                                        <h6>Food Items:</h6>
+                                        <ul class="list-unstyled">
+                                            {% for item in meal.meal_items.all %}
+                                            <li class="mb-1">
+                                                <strong>{{ item.food_name }}</strong> - 
+                                                {{ item.quantity }} {{ item.get_unit_display }}
+                                                {% if item.calories %}({{ item.calories }} cal{% endif %})
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                    
+                                    {% if meal.notes %}
+                                    <p class="text-muted"><em>{{ meal.notes }}</em></p>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-4 text-right">
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'nutrition:edit_meal' meal.id %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </a>
+                                        <a href="{% url 'nutrition:delete_meal' meal.id %}" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h5>No meals logged yet</h5>
+                        <p class="text-muted">Start tracking your meals by logging your first meal.</p>
+                        <a href="{% url 'nutrition:create_meal' %}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Log Your First Meal
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ workout.title }} - Workout Detail{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'workouts:dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'workouts:history' %}">History</a></li>
+                    <li class="breadcrumb-item active">{{ workout.title }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0">{{ workout.title }}</h3>
+                    <div>
+                        {% if request.user.is_superuser or request.user.is_staff %}
+                            <a href="{% url 'workouts:edit' workout.id %}" class="btn btn-warning">Edit</a>
+                            <a href="{% url 'workouts:delete' workout.id %}" class="btn btn-danger">Delete</a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p><strong>Date:</strong> {{ workout.date|date:"l, F d, Y" }}</p>
+                            <p><strong>Type:</strong> <span class="badge bg-secondary">{{ workout.get_workout_type_display }}</span></p>
+                            <p><strong>Intensity:</strong> 
+                                <span class="badge 
+                                    {% if workout.intensity == 'low' %}bg-success
+                                    {% elif workout.intensity == 'moderate' %}bg-warning
+                                    {% elif workout.intensity == 'high' %}bg-danger
+                                    {% else %}bg-dark{% endif %}">
+                                    {{ workout.get_intensity_display }}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Duration:</strong> {{ workout.duration_minutes }} minutes</p>
+                            <p><strong>Calories Burned:</strong> {{ workout.calories_burned }} cal</p>
+                            <p><strong>Calories/Minute:</strong> {{ workout.calories_per_minute }} cal/min</p>
+                        </div>
+                    </div>
+
+                    {% if workout.description %}
+                        <div class="mb-4">
+                            <h5>Description</h5>
+                            <p>{{ workout.description|linebreaks }}</p>
+                        </div>
+                    {% endif %}
+
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body">
+                                    <h4>{{ workout.duration_minutes }}</h4>
+                                    <p class="mb-0">Minutes</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-success text-white">
+                                <div class="card-body">
+                                    <h4>{{ workout.calories_burned }}</h4>
+                                    <p class="mb-0">Calories</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body">
+                                    <h4>{{ workout.calories_per_minute }}</h4>
+                                    <p class="mb-0">Cal/Min</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📊 Workout Performance</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted">Efficiency Rating</small>
+                        <div class="progress mt-1">
+                            {% if workout.calories_per_minute >= 10 %}
+                                <div class="progress-bar bg-success" style="width: 100%">Excellent</div>
+                            {% elif workout.calories_per_minute >= 7 %}
+                                <div class="progress-bar bg-warning" style="width: 75%">Good</div>
+                            {% elif workout.calories_per_minute >= 5 %}
+                                <div class="progress-bar bg-info" style="width: 50%">Moderate</div>
+                            {% else %}
+                                <div class="progress-bar bg-secondary" style="width: 25%">Low</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">Intensity Level</small>
+                        <div class="progress mt-1">
+                            {% if workout.intensity == 'very_high' %}
+                                <div class="progress-bar bg-danger" style="width: 100%">Very High</div>
+                            {% elif workout.intensity == 'high' %}
+                                <div class="progress-bar bg-warning" style="width: 75%">High</div>
+                            {% elif workout.intensity == 'moderate' %}
+                                <div class="progress-bar bg-info" style="width: 50%">Moderate</div>
+                            {% else %}
+                                <div class="progress-bar bg-success" style="width: 25%">Low</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if related_workouts %}
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">🔄 Related Workouts</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted small">Similar workouts from the past week</p>
+                        {% for related in related_workouts %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <a href="{% url 'workouts:detail' related.id %}" class="text-decoration-none">
+                                        {{ related.title }}
+                                    </a>
+                                    <br>
+                                    <small class="text-muted">{{ related.date|date:"M d" }} • {{ related.duration_minutes }} min</small>
+                                </div>
+                                <span class="badge bg-secondary">{{ related.calories_burned }} cal</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

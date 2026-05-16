@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}Workout Dashboard - Fitness Lifestyle System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>💪 Workout Dashboard</h1>
+                <a href="{% url 'workouts:add_workout' %}" class="btn btn-primary btn-lg">
+                    ➕ Add Workout
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts Section -->
+    {% if alerts or bmi_warning or protein_warning or weight_warnings or nutrition_alerts %}
+        <div class="row mb-4">
+            <div class="col-12">
+                {% for alert_type, message in alerts.items %}
+                    <div class="alert alert-{% if 'gap' in alert_type %}warning{% elif 'no_workouts' in alert_type %}info{% else %}secondary{% endif %} alert-dismissible fade show" role="alert">
+                        <strong>🏃‍♂️ {% if alert_type == 'three_day_gap' %}Workout Gap Alert!{% elif alert_type == 'week_gap' %}Week Gap Alert!{% elif alert_type == 'two_week_gap' %}Two Week Gap Alert!{% elif alert_type == 'no_workouts' %}No Workouts Yet{% else %}Fitness Tip{% endif %}</strong><br>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+                
+                <!-- BMI Warning -->
+                {% if bmi_warning %}
+                    <div class="alert alert-{% if bmi_warning == 'Normal' %}success{% elif 'Underweight' in bmi_warning %}info{% elif 'Overweight' in bmi_warning %}warning{% else %}danger{% endif %} alert-dismissible fade show" role="alert">
+                        <strong>📊 BMI Status</strong><br>
+                        Your BMI is {{ user_bmi }} - {{ bmi_warning }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endif %}
+                
+                <!-- Protein Warning -->
+                {% if protein_warning %}
+                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                        <strong>💪 Protein Recommendation</strong><br>
+                        Based on your {{ protein_warning.goal }} goal and {{ protein_warning.weight_kg }}kg weight, you should consume {{ protein_warning.recommended_grams }}g of protein per day.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endif %}
+                
+                <!-- Weight Change Warnings -->
+                {% if weight_warnings %}
+                    {% for warning in weight_warnings %}
+                        <div class="alert alert-{{ warning.type }} alert-dismissible fade show" role="alert">
+                            <strong>⚖️ Weight Management</strong><br>
+                            {{ warning.message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- Nutrition Alerts -->
+                {% for nutrition_alert in nutrition_alerts %}
+                    <div class="alert alert-{{ nutrition_alert.alert_type }} alert-dismissible fade show" role="alert">
+                        <strong>🥗 Nutrition Alert</strong><br>
+                        {{ nutrition_alert.message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h2 class="display-4">{{ total_workouts }}</h2>
+                    <p class="mb-0">Total Workouts</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h2 class="display-4">{{ total_duration }}</h2>
+                    <p class="mb-0">Minutes Exercised</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h2 class="display-4">{{ total_calories }}</h2>
+                    <p class="mb-0">Calories Burned</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h2 class="display-4">{{ streak_info.current_streak }}</h2>
+                    <p class="mb-0">Current Streak 🔥</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">🎯 Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'workouts:add_workout' %}" class="btn btn-outline-primary w-100">
+                                ➕ Log New Workout
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'workouts:history' %}" class="btn btn-outline-success w-100">
+                                📋 View History
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'workouts:analytics' %}" class="btn btn-outline-info w-100">
+                                📊 Analytics
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <button class="btn btn-outline-warning w-100" disabled>
+                                🎯 Set Goals
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Workouts -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">📅 Recent Workouts</h5>
+                    <a href="{% url 'workouts:history' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_workouts %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Workout</th>
+                                        <th>Type</th>
+                                        <th>Duration</th>
+                                        <th>Calories</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for workout in recent_workouts %}
+                                    <tr>
+                                        <td>{{ workout.date|date:"M d, Y" }}</td>
+                                        <td>
+                                            <a href="{% url 'workouts:detail' workout.id %}" class="text-decoration-none">
+                                                {{ workout.title }}
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-secondary">{{ workout.get_workout_type_display }}</span>
+                                        </td>
+                                        <td>{{ workout.duration_minutes }} min</td>
+                                        <td>{{ workout.calories_burned }} cal</td>
+                                        <td>
+                                            <a href="{% url 'workouts:detail' workout.id %}" class="btn btn-sm btn-outline-info">View</a>
+                                            {% if request.user.is_superuser or request.user.is_staff %}
+                                                <a href="{% url 'workouts:edit' workout.id %}" class="btn btn-sm btn-outline-warning">Edit</a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <h4>🏃‍♂️ No Workouts Yet</h4>
+                            <p class="text-muted">Start your fitness journey by logging your first workout!</p>
+                            <a href="{% url 'workouts:add_workout' %}" class="btn btn-primary">Add Your First Workout</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Streak & Progress -->
+        <div class="col-lg-4">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">🔥 Workout Streak</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h1 class="display-3 text-primary">{{ streak_info.current_streak }}</h1>
+                    <p class="lead">Current Streak</p>
+                    <hr>
+                    <p class="mb-1"><strong>Longest Streak:</strong> {{ streak_info.longest_streak }} days</p>
+                    {% if streak_info.last_workout_date %}
+                        <p class="mb-0"><strong>Last Workout:</strong> {{ streak_info.last_workout_date|date:"M d, Y" }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📈 Progress Summary</h5>
+                </div>
+                <div class="card-body">
+                    {% if total_workouts > 0 %}
+                        <div class="mb-3">
+                            <small class="text-muted">Average Duration</small>
+                            <h5>{% if total_workouts > 0 %}{% widthratio total_duration 1 total_workouts %} min{% else %}0 min{% endif %}</h5>
+                        </div>
+                        <div class="mb-3">
+                            <small class="text-muted">Average Calories</small>
+                            <h5>{% if total_workouts > 0 %}{% widthratio total_calories 1 total_workouts %} cal{% else %}0 cal{% endif %}</h5>
+                        </div>
+                        <div class="mb-3">
+                            <small class="text-muted">Workout Gap Days</small>
+                            <h5 class="{% if workout_gap_days >= 3 %}text-warning{% else %}text-success{% endif %}">{{ workout_gap_days }} days</h5>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center">Start logging workouts to see your progress!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

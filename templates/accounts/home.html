@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Fitness Lifestyle System{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-4">Welcome to Fitness Lifestyle System</h1>
+        <p class="lead mb-5">Transform your life with comprehensive fitness tracking, nutrition planning, and personalized workout programs</p>
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg me-3">Get Started</a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-lg">Login</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 feature-card">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <span style="font-size: 3rem;">💪</span>
+                    </div>
+                    <h5 class="card-title">Workout Tracking</h5>
+                    <p class="card-text">Log your workouts, track progress, and achieve your fitness goals with personalized training plans.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 feature-card">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <span style="font-size: 3rem;">🥗</span>
+                    </div>
+                    <h5 class="card-title">Nutrition Planning</h5>
+                    <p class="card-text">Plan balanced meals, track calories, and maintain a healthy diet that supports your fitness journey.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 feature-card">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <span style="font-size: 3rem;">💊</span>
+                    </div>
+                    <h5 class="card-title">Supplement Management</h5>
+                    <p class="card-text">Manage your supplement intake, set reminders, and optimize your performance with proper supplementation.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-6">
+            <h3>Why Choose Fitness Lifestyle System?</h3>
+            <ul class="list-unstyled">
+                <li class="mb-2">✅ Comprehensive fitness tracking</li>
+                <li class="mb-2">✅ Personalized nutrition plans</li>
+                <li class="mb-2">✅ Progress analytics and insights</li>
+                <li class="mb-2">✅ Mobile-friendly interface</li>
+                <li class="mb-2">✅ Secure and private</li>
+            </ul>
+        </div>
+        <div class="col-md-6">
+            <h3>Get Started Today</h3>
+            <p>Join thousands of users who have transformed their lives with our comprehensive fitness platform.</p>
+            <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">Create Your Account</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

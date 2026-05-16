@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}Workout History - Fitness Lifestyle System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>📋 Workout History</h1>
+                <a href="{% url 'workouts:add_workout' %}" class="btn btn-primary">
+                    ➕ Add Workout
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">🔍 Filter Workouts</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            {{ filter_form.start_date.label_tag }}
+                            {{ filter_form.start_date }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ filter_form.end_date.label_tag }}
+                            {{ filter_form.end_date }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ filter_form.workout_type.label_tag }}
+                            {{ filter_form.workout_type }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ filter_form.intensity.label_tag }}
+                            {{ filter_form.intensity }}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">Apply Filters</button>
+                            <a href="{% url 'workouts:history' %}" class="btn btn-secondary">Clear Filters</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Summary -->
+    {% if stats.total_workouts > 0 %}
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ stats.total_workouts }}</h3>
+                        <p class="mb-0">Filtered Workouts</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ stats.total_duration }} min</h3>
+                        <p class="mb-0">Total Duration</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ stats.total_calories }} cal</h3>
+                        <p class="mb-0">Total Calories</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <h3>{% if stats.total_workouts > 0 %}{% widthratio stats.total_duration 1 stats.total_workouts %}{% else %}0{% endif %} min</h3>
+                        <p class="mb-0">Avg Duration</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Workout List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">📅 Workout Log</h5>
+                    {% if workouts %}
+                        <span class="badge bg-primary">{{ workouts.count }} workouts</span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if workouts %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Workout</th>
+                                        <th>Type</th>
+                                        <th>Intensity</th>
+                                        <th>Duration</th>
+                                        <th>Calories</th>
+                                        <th>Cal/Min</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for workout in workouts %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ workout.date|date:"M d, Y" }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ workout.created_at|date:"g:i A" }}</small>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'workouts:detail' workout.id %}" class="text-decoration-none fw-bold">
+                                                {{ workout.title }}
+                                            </a>
+                                            {% if workout.description %}
+                                                <br><small class="text-muted">{{ workout.description|truncatechars:50 }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-secondary">{{ workout.get_workout_type_display }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if workout.intensity == 'low' %}bg-success
+                                                {% elif workout.intensity == 'moderate' %}bg-warning
+                                                {% elif workout.intensity == 'high' %}bg-danger
+                                                {% else %}bg-dark{% endif %}">
+                                                {{ workout.get_intensity_display }}
+                                            </span>
+                                        </td>
+                                        <td>{{ workout.duration_minutes }} min</td>
+                                        <td>{{ workout.calories_burned }} cal</td>
+                                        <td>{{ workout.calories_per_minute }}</td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'workouts:detail' workout.id %}" class="btn btn-sm btn-outline-info">View</a>
+                                                {% if request.user.is_superuser or request.user.is_staff %}
+                                                    <a href="{% url 'workouts:edit' workout.id %}" class="btn btn-sm btn-outline-warning">Edit</a>
+                                                    <a href="{% url 'workouts:delete' workout.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <h3>🏃‍♂️ No Workouts Found</h3>
+                            <p class="text-muted">
+                                {% if request.GET %}
+                                    No workouts match your current filters. Try adjusting the filter criteria.
+                                {% else %}
+                                    You haven't logged any workouts yet. Start your fitness journey today!
+                                {% endif %}
+                            </p>
+                            <a href="{% url 'workouts:add_workout' %}" class="btn btn-primary">Add Your First Workout</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

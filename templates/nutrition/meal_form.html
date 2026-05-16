@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Display Messages -->
+    {% if messages %}
+        <div class="row mb-4">
+            <div class="col-12">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">{{ title }}</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Meal Form -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.name.id_for_label }}">Meal Name</label>
+                                    {{ form.name }}
+                                    {% if form.name.errors %}
+                                        <div class="text-danger">{{ form.name.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.meal_type.id_for_label }}">Meal Type</label>
+                                    {{ form.meal_type }}
+                                    {% if form.meal_type.errors %}
+                                        <div class="text-danger">{{ form.meal_type.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="{{ form.date.id_for_label }}">Date</label>
+                                    {{ form.date }}
+                                    {% if form.date.errors %}
+                                        <div class="text-danger">{{ form.date.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label for="{{ form.notes.id_for_label }}">Notes</label>
+                            {{ form.notes }}
+                            {% if form.notes.errors %}
+                                <div class="text-danger">{{ form.notes.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Meal Items Formset -->
+                        <h5 class="mb-3">Food Items</h5>
+                        <div class="table-responsive mb-4">
+                            <table class="table table-bordered" id="meal-items-table">
+                                <thead>
+                                    <tr>
+                                        <th>Food Name</th>
+                                        <th>Quantity</th>
+                                        <th>Unit</th>
+                                        <th>Calories</th>
+                                        <th>Protein (g)</th>
+                                        <th>Carbs (g)</th>
+                                        <th>Fat (g)</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{ formset.management_form }}
+                                    {% for form in formset %}
+                                        <tr class="meal-item-row">
+                                            {% for field in form.hidden_fields %}
+                                                {{ field }}
+                                            {% endfor %}
+                                            <td>{{ form.food_name }}</td>
+                                            <td>{{ form.quantity }}</td>
+                                            <td>{{ form.unit }}</td>
+                                            <td>{{ form.calories }}</td>
+                                            <td>{{ form.protein }}</td>
+                                            <td>{{ form.carbs }}</td>
+                                            <td>{{ form.fat }}</td>
+                                            <td>{{ form.DELETE }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="button" class="btn btn-secondary" id="add-meal-item">Add Food Item</button>
+                            <button type="submit" class="btn btn-primary">Save Meal</button>
+                            <a href="{% url 'nutrition:dashboard' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addMealItemBtn = document.getElementById('add-meal-item');
+    const mealItemsTable = document.querySelector('#meal-items-table tbody');
+    
+    // Function to add new meal item row
+    function addMealItem() {
+        const totalForms = document.getElementById('id_form-TOTAL_FORMS');
+        const currentFormCount = parseInt(totalForms.value);
+        
+        // Clone the last row
+        const lastRow = mealItemsTable.querySelector('.meal-item-row:last-child');
+        const newRow = lastRow.cloneNode(true);
+        
+        // Update form indices
+        newRow.innerHTML = newRow.innerHTML.replace(/form-(\d+)-/g, `form-${currentFormCount}-`);
+        
+        // Clear form values
+        newRow.querySelectorAll('input').forEach(input => {
+            if (input.type !== 'hidden' && input.type !== 'checkbox') {
+                input.value = '';
+            }
+        });
+        
+        // Update DELETE checkbox
+        const deleteCheckbox = newRow.querySelector('input[name$="-DELETE"]');
+        if (deleteCheckbox) {
+            deleteCheckbox.checked = false;
+        }
+        
+        // Add the new row
+        mealItemsTable.appendChild(newRow);
+        
+        // Update total forms count
+        totalForms.value = currentFormCount + 1;
+    }
+    
+    // Add meal item button click handler
+    addMealItemBtn.addEventListener('click', addMealItem);
+    
+    // Handle delete checkbox changes
+    mealItemsTable.addEventListener('change', function(e) {
+        if (e.target.name && e.target.name.includes('-DELETE')) {
+            const row = e.target.closest('.meal-item-row');
+            if (e.target.checked) {
+                row.style.opacity = '0.5';
+                row.querySelectorAll('input:not([name$="-DELETE"])').forEach(input => {
+                    input.disabled = true;
+                });
+            } else {
+                row.style.opacity = '1';
+                row.querySelectorAll('input').forEach(input => {
+                    input.disabled = false;
+                });
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

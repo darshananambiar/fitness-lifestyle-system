@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Log Daily Nutrition - Fitness Lifestyle System{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">📝 Log Daily Nutrition</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.date.id_for_label }}" class="form-label">Date</label>
+                                {{ form.date }}
+                                {% if form.date.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.date.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.calories_consumed.id_for_label }}" class="form-label">Total Calories</label>
+                                {{ form.calories_consumed }}
+                                {% if form.calories_consumed.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.calories_consumed.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <h5 class="mt-4 mb-3">Macronutrients</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.protein_consumed.id_for_label }}" class="form-label">Protein (grams)</label>
+                                {{ form.protein_consumed }}
+                                {% if form.protein_consumed.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.protein_consumed.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.carbs_consumed.id_for_label }}" class="form-label">Carbohydrates (grams)</label>
+                                {{ form.carbs_consumed }}
+                                {% if form.carbs_consumed.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.carbs_consumed.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.fat_consumed.id_for_label }}" class="form-label">Fat (grams)</label>
+                                {{ form.fat_consumed }}
+                                {% if form.fat_consumed.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.fat_consumed.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <h5 class="mt-4 mb-3">Hydration & Micronutrients</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.water_consumed.id_for_label }}" class="form-label">Water Intake (ml)</label>
+                                {{ form.water_consumed }}
+                                {% if form.water_consumed.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.water_consumed.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Recommended: 2000-3000ml per day</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.fiber_consumed.id_for_label }}" class="form-label">Fiber (grams)</label>
+                                {{ form.fiber_consumed }}
+                                {% if form.fiber_consumed.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.fiber_consumed.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Recommended: 25-30g per day</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.sugar_consumed.id_for_label }}" class="form-label">Sugar (grams)</label>
+                                {{ form.sugar_consumed }}
+                                {% if form.sugar_consumed.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.sugar_consumed.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Limit: <25g per day</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.sodium_consumed.id_for_label }}" class="form-label">Sodium (mg)</label>
+                                {{ form.sodium_consumed }}
+                                {% if form.sodium_consumed.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.sodium_consumed.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Limit: <2300mg per day</div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">Save Nutrition Data</button>
+                            <a href="{% url 'nutrition:dashboard' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

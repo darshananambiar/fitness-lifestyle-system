@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+
+{% block title %}Workout Analytics - Fitness Lifestyle System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>📊 Workout Analytics</h1>
+                <a href="{% url 'workouts:add_workout' %}" class="btn btn-primary">
+                    ➕ Add Workout
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if workouts %}
+        <!-- Time Period Summary -->
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ last_7_days.count }}</h3>
+                        <p class="mb-0">Last 7 Days</p>
+                        <small>{{ last_7_days_duration }} min</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ last_30_days.count }}</h3>
+                        <p class="mb-0">Last 30 Days</p>
+                        <small>{{ last_30_days_duration }} min</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ last_90_days.count }}</h3>
+                        <p class="mb-0">Last 90 Days</p>
+                        <small>{{ last_90_days_duration }} min</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workout Type Distribution -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">🏃‍♂️ Workout Type Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if type_stats %}
+                            {% for type, stats in type_stats.items %}
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>{{ type }}</span>
+                                        <span>{{ stats.count }} ({{ stats.percentage }}%)</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-primary" style="width: {{ stats.percentage }}%;"></div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted text-center">No workout data available</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Intensity Distribution -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">💪 Intensity Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if intensity_stats %}
+                            {% for intensity, stats in intensity_stats.items %}
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>{{ intensity }}</span>
+                                        <span>{{ stats.count }} ({{ stats.percentage }}%)</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar 
+                                            {% if intensity == 'Low' %}bg-success
+                                            {% elif intensity == 'Moderate' %}bg-warning
+                                            {% elif intensity == 'High' %}bg-danger
+                                            {% else %}bg-dark{% endif %}" 
+                                            style="width: {{ stats.percentage }}%;"></div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted text-center">No intensity data available</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Progress -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">📈 Monthly Progress</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if monthly_stats %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Month</th>
+                                            <th>Workouts</th>
+                                            <th>Duration</th>
+                                            <th>Calories</th>
+                                            <th>Avg Duration</th>
+                                            <th>Avg Calories</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for month in monthly_stats %}
+                                            <tr>
+                                                <td>{{ month.month }}</td>
+                                                <td>{{ month.workouts }}</td>
+                                                <td>{{ month.duration }} min</td>
+                                                <td>{{ month.calories }} cal</td>
+                                                <td>
+                                                    {% if month.workouts > 0 %}
+                                                        {% widthratio month.duration 1 month.workouts %}
+                                                    {% else %}
+                                                        0
+                                                    {% endif %} min
+                                                </td>
+                                                <td>
+                                                    {% if month.workouts > 0 %}
+                                                        {% widthratio month.calories 1 month.workouts %}
+                                                    {% else %}
+                                                        0
+                                                    {% endif %} cal
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted text-center">No monthly data available</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Alerts -->
+        {% if analysis_data.alerts %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">🎯 Analysis & Recommendations</h5>
+                        </div>
+                        <div class="card-body">
+                            {% for alert_type, message in analysis_data.alerts.items %}
+                                <div class="alert 
+                                    {% if 'gap' in alert_type %}alert-warning
+                                    {% elif alert_type == 'no_workouts' %}alert-info
+                                    {% else %}alert-secondary{% endif %} 
+                                    alert-dismissible fade show" role="alert">
+                                    <strong>
+                                        {% if alert_type == 'three_day_gap' %}⚠️ 3-Day Gap Alert!
+                                        {% elif alert_type == 'week_gap' %}📅 Week Gap Alert!
+                                        {% elif alert_type == 'two_week_gap' %}📆 Two Week Gap Alert!
+                                        {% elif alert_type == 'recent_gap' %}📊 Workout Gap Analysis
+                                        {% elif alert_type == 'no_workouts' %}🏃‍♂️ Getting Started
+                                        {% elif alert_type == 'frequency' %}📈 Frequency Recommendation
+                                        {% elif alert_type == 'duration' %}⏱️ Duration Tip
+                                        {% elif alert_type == 'calories' %}🔥 Calorie Tip
+                                        {% else %}💡 Fitness Tip{% endif %}
+                                    </strong><br>
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Overall Statistics -->
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ workouts.count }}</h3>
+                        <p class="mb-0">Total Workouts</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ total_duration }}</h3>
+                        <p class="mb-0">Total Minutes</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ total_calories }}</h3>
+                        <p class="mb-0">Total Calories</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ avg_duration|floatformat:0 }}</h3>
+                        <p class="mb-0">Avg Duration</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- No Data State -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <h3>📊 No Workout Data Available</h3>
+                        <p class="text-muted">Start logging workouts to see your analytics and progress!</p>
+                        <a href="{% url 'workouts:add_workout' %}" class="btn btn-primary btn-lg">Add Your First Workout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+{% block extra_js %}
+<script>
+// Add any interactive JavaScript for charts or animations here
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate progress bars on load
+    const progressBars = document.querySelectorAll('.progress-bar');
+    progressBars.forEach(bar => {
+        const width = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => {
+            bar.style.transition = 'width 1s ease-in-out';
+            bar.style.width = width;
+        }, 100);
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Nutrition History - Fitness Lifestyle System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>📋 Nutrition History</h1>
+                <a href="{% url 'nutrition:dashboard' %}" class="btn btn-primary">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Summary -->
+    {% if stats %}
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ stats.total_days }}</h3>
+                        <p class="mb-0">Days Tracked</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ stats.avg_calories|floatformat:0 }}</h3>
+                        <p class="mb-0">Avg Calories/Day</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ stats.avg_protein|floatformat:1 }}g</h3>
+                        <p class="mb-0">Avg Protein/Day</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body text-center">
+                        <h3>{{ stats.avg_water|floatformat:0 }}ml</h3>
+                        <p class="mb-0">Avg Water/Day</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Nutrition History Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">📅 Daily Nutrition Log</h5>
+                    {% if daily_nutrition %}
+                        <span class="badge bg-primary">{{ daily_nutrition.count }} entries</span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if daily_nutrition %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Calories</th>
+                                        <th>Protein</th>
+                                        <th>Carbs</th>
+                                        <th>Fat</th>
+                                        <th>Water</th>
+                                        <th>Fiber</th>
+                                        <th>Sugar</th>
+                                        <th>Sodium</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for nutrition in daily_nutrition %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ nutrition.date|date:"M d, Y" }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ nutrition.created_at|date:"g:i A" }}</small>
+                                        </td>
+                                        <td>{{ nutrition.calories_consumed }}</td>
+                                        <td>{{ nutrition.protein_consumed }}g</td>
+                                        <td>{{ nutrition.carbs_consumed }}g</td>
+                                        <td>{{ nutrition.fat_consumed }}g</td>
+                                        <td>{{ nutrition.water_consumed }}ml</td>
+                                        <td>{{ nutrition.fiber_consumed }}g</td>
+                                        <td>{{ nutrition.sugar_consumed }}g</td>
+                                        <td>{{ nutrition.sodium_consumed }}mg</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <h3>📝 No Nutrition History Yet</h3>
+                            <p class="text-muted">Start tracking your daily nutrition to see your history and trends!</p>
+                            <a href="{% url 'nutrition:log_daily' %}" class="btn btn-primary">Log Your First Nutrition Entry</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">🎯 Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'nutrition:log_daily' %}" class="btn btn-outline-primary w-100">
+                                📝 Log Today's Nutrition
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'nutrition:recommendations' %}" class="btn btn-outline-success w-100">
+                                🎯 View Recommendations
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'nutrition:alerts' %}" class="btn btn-outline-warning w-100">
+                                🚨 Nutrition Alerts
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'nutrition:dashboard' %}" class="btn btn-outline-info w-100">
+                                📊 Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

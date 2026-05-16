@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}Nutrition Recommendations - Fitness Lifestyle System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>🎯 Personalized Nutrition Recommendations</h1>
+                <a href="{% url 'nutrition:dashboard' %}" class="btn btn-primary">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- BMR and Calorie Needs -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">🔥 Basal Metabolic Rate (BMR)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <h2 class="display-4 text-primary">{{ bmr|default:"N/A" }} calories/day</h2>
+                        <p class="text-muted">Your body's calorie needs at complete rest</p>
+                    </div>
+                    <hr>
+                    <p><strong>Calculation Method:</strong> Mifflin-St Jeor Equation</p>
+                    <p><strong>Factors:</strong> Weight ({{ request.user.weight }}kg), Height ({{ request.user.height }}cm), Age, Gender ({{ request.user.gender|title|default:"Not specified" }})</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">📊 Daily Calorie Needs</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <h2 class="display-4 text-primary">{{ daily_calories|default:"N/A" }} calories/day</h2>
+                        <p class="text-muted">Total calories needed based on activity and goals</p>
+                    </div>
+                    <hr>
+                    <p><strong>Activity Level:</strong> {{ profile.activity_level|title }}</p>
+                    <p><strong>Fitness Goal:</strong> {{ request.user.get_fitness_goal_display }}</p>
+                    <p><strong>Adjustment:</strong> 
+                        {% if request.user.fitness_goal == 'weight_loss' %}15% calorie deficit for weight loss
+                        {% elif request.user.fitness_goal == 'muscle_gain' %}15% calorie surplus for muscle gain
+                        {% else %}Maintenance calories
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Macronutrient Recommendations -->
+    {% if macros %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">🥗 Macronutrient Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="text-center mb-3">
+                                    <div class="progress mb-2" style="height: 25px;">
+                                        <div class="progress-bar bg-warning" style="width: {% if macros.total_calories %}{{ macros.protein_percentage }}{% else %}0{% endif %}%">
+                                            Protein: {{ macros.protein }}g
+                                        </div>
+                                    </div>
+                                    <p class="mb-0"><strong>{{ macros.protein }}g Protein</strong> ({{ macros.protein_calories }} calories)</p>
+                                    <small class="text-muted">{% if macros.total_calories %}{{ macros.protein_percentage }}{% else %}0{% endif %}% of total calories</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center mb-3">
+                                    <div class="progress mb-2" style="height: 25px;">
+                                        <div class="progress-bar bg-info" style="width: {% if macros.total_calories %}{{ macros.carbs_percentage }}{% else %}0{% endif %}%">
+                                            Carbs: {{ macros.carbs }}g
+                                        </div>
+                                    </div>
+                                    <p class="mb-0"><strong>{{ macros.carbs }}g Carbohydrates</strong> ({{ macros.carbs_calories }} calories)</p>
+                                    <small class="text-muted">{% if macros.total_calories %}{{ macros.carbs_percentage }}{% else %}0{% endif %}% of total calories</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center mb-3">
+                                    <div class="progress mb-2" style="height: 25px;">
+                                        <div class="progress-bar bg-danger" style="width: {% if macros.total_calories %}{{ macros.fat_percentage }}{% else %}0{% endif %}%">
+                                            Fat: {{ macros.fat }}g
+                                        </div>
+                                    </div>
+                                    <p class="mb-0"><strong>{{ macros.fat }}g Fat</strong> ({{ macros.fat_calories }} calories)</p>
+                                    <small class="text-muted">{% if macros.total_calories %}{{ macros.fat_percentage }}{% else %}0{% endif %}% of total calories</small>
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
+                        <p class="text-muted"><strong>Note:</strong> These ratios are optimized for your {{ request.user.get_fitness_goal_display }} goal.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Hydration Recommendations -->
+    {% if water_needs %}
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">💧 Hydration Recommendations</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center">
+                            <h3 class="display-5 text-primary">{{ water_needs }}ml</h3>
+                            <p class="text-muted">Daily water intake target</p>
+                        </div>
+                        <hr>
+                        <p><strong>Base calculation:</strong> {{ request.user.weight }}kg × 33ml/kg</p>
+                        <p><strong>Activity adjustment:</strong> {{ profile.activity_level|title }} level factor</p>
+                        <div class="alert alert-info">
+                            <strong>💡 Tips:</strong><br>
+                            • Drink water throughout the day<br>
+                            • Increase intake during exercise<br>
+                            • Monitor urine color (pale yellow is ideal)
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-warning text-white">
+                        <h5 class="mb-0">🥤 Water Tracking Guide</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6>Daily Breakdown:</h6>
+                        <ul class="list-unstyled">
+                            <li>🌅 Morning: {{ water_needs|floatformat:0 }}ml (25%)</li>
+                            <li>☀️ Midday: {{ water_needs|floatformat:0 }}ml (35%)</li>
+                            <li>🌆 Afternoon: {{ water_needs|floatformat:0 }}ml (25%)</li>
+                            <li>🌙 Evening: {{ water_needs|floatformat:0 }}ml (15%)</li>
+                        </ul>
+                        <hr>
+                        <h6>Common Sources:</h6>
+                        <ul class="small">
+                            <li>1 glass water = ~250ml</li>
+                            <li>1 standard bottle = ~500ml</li>
+                            <li>1 large bottle = ~1L (1000ml)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- General Guidelines -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">📚 General Nutrition Guidelines</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>🎯 Daily Targets:</h6>
+                            <ul>
+                                <li><strong>Fiber:</strong> 25-30g per day</li>
+                                <li><strong>Sugar:</strong> Less than 25g per day</li>
+                                <li><strong>Sodium:</strong> Less than 2300mg per day</li>
+                                <li><strong>Protein:</strong> {{ macros.protein|default:"Varies" }}g (based on your goals)</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>⚖️ Meal Timing:</h6>
+                            <ul>
+                                <li>Eat 3-5 balanced meals per day</li>
+                                <li>Include protein with each meal</li>
+                                <li>Space meals 3-4 hours apart</li>
+                                <li>Post-workout nutrition within 30-60 minutes</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="alert alert-success">
+                        <strong>🌟 Remember:</strong> These recommendations are personalized based on your body metrics, activity level, and fitness goals. Consistency is key to achieving optimal results!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
